@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kigali Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        body, html { height: 100%; margin: 0; }
+        .hero-bg {
+            min-height: 100vh;
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            background: url('/home.jpg') center center/cover no-repeat;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(120deg, rgba(14,23,37,0.82) 20%, rgba(0,0,0,0.42) 70%, rgba(15,23,42,0.5) 100%);
+            z-index: 1;
+        }
+        .hero-header {
+            position: absolute;
+            left: 0; right: 0; top: 0;
+            z-index: 4;
+            padding: 28px 46px 0 46px;
+        }
+        .hero-row-flex { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+        }
+        .hero-nav { 
+            display: flex; 
+            gap: 1.1rem; 
+            align-items:center; 
+            margin-left:36px; 
+        }
+        .hero-nav a { 
+            color:#fff; 
+            white-space: nowrap; 
+            font-size: 1.08rem; 
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        .hero-nav a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        @media (max-width: 900px) {
+          .hero-nav { display: none; }
+        }
+        
+        @media (max-width:600px){.hero-header{padding:16px;}}
+        
+        .logo {
+            color: #fff; 
+            font-size: 2.15rem; 
+            font-weight: 700; 
+            letter-spacing: 2px;
+        }
+        
+        .hero-content {
+            z-index: 2;
+            position: relative;
+            min-height: 65vh; 
+            display:flex; 
+            justify-content:center; 
+            align-items:center; 
+            flex-direction:column;
+            padding-top: 2rem;
+        }
+        
+        .hero-content h1 {
+            color: #fff;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 16px #1f2137cc;
+        }
+        
+        .hero-content p {
+            color: #f2f6f9;
+            font-size: 1.25rem;
+            max-width: 600px;
+            text-align: center;
+            text-shadow: 0 2px 10px #181c23b0;
+            margin-bottom: 2rem;
+        }
+        
+        .price-search-panel {
+            z-index: 3;
+            position: relative;
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+            border-radius: 14px;
+            padding: 24px 30px;
+            min-width: 320px; 
+            max-width:90vw; 
+            width: 700px;
+            display: flex;
+            gap: 15px;
+            align-items: end;
+            margin: 2rem auto;
+        }
+        
+        .price-search-panel label {
+            font-size:14px; 
+            color:#20374d; 
+            font-weight:600;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .price-search-panel input, .price-search-panel select {
+            width: 100%; 
+            padding: 10px 12px; 
+            border: 1px solid #dbeafe; 
+            border-radius: 8px; 
+            background: #fff;
+            font-size: 14px;
+        }
+        
+        .price-search-panel .search-field { 
+            flex:1; 
+            display:flex;
+            flex-direction:column; 
+        }
+        
+        .price-search-panel .search-actions { 
+            display:flex; 
+            align-items: flex-end; 
+        }
+        
+        .price-search-panel .btn { 
+            background: #203964; 
+            color:#fff; 
+            border:0; 
+            border-radius: 8px; 
+            height: 42px; 
+            font-weight: 600; 
+            cursor:pointer; 
+            padding:0 24px; 
+            transition:background 0.2s;
+            font-size: 14px;
+        }
+        
+        .price-search-panel .btn:hover {
+            background:#102040;
+        }
+        
+        .search-title {
+            text-align: center;
+            color: #20374d;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width:700px){
+            .price-search-panel{
+                flex-direction:column; 
+                min-width:unset; 
+                width:94vw;
+                gap: 12px;
+            }
+        }
+        
+        @media (max-width:700px){
+            .hero-content h1{
+                font-size:2.1rem;
+            } 
+            .hero-content p{
+                font-size:1rem;
+            }
+        }
+
+        /* Premium Properties Section */
+        .premium-properties-section {
+            padding: 80px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .premium-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .premium-header {
+            margin-bottom: 3rem;
+        }
+
+        .premium-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: white;
+        }
+
+        .premium-header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Price Range Search Section */
+        .price-range-search {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .price-range-search h3 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+        }
+
+        .price-range-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .price-range-btn {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #495057;
+            transition: all 0.3s ease;
+        }
+
+        .price-range-btn:hover,
+        .price-range-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .search-premium-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .search-premium-btn:hover {
+            background: #219a52;
+            transform: translateY(-2px);
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Premium Properties Grid */
+        .premium-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .premium-property-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .premium-property-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .premium-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #2c3e50;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            z-index: 2;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .premium-property-image {
+            height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .premium-property-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .premium-property-card:hover .premium-property-image img {
+            transform: scale(1.1);
+        }
+
+        .premium-property-info {
+            padding: 1.5rem;
+        }
+
+        .premium-property-category {
+            background: #3498db;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.8rem;
+        }
+
+        .premium-property-info h4 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        .premium-property-location {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .premium-property-price {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 1rem;
+        }
+
+        .premium-property-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .premium-property-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .premium-property-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .premium-property-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .premium-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .premium-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .premium-btn-outline {
+            background: transparent;
+            border: 2px solid #3498db;
+            color: #3498db;
+        }
+
+        .premium-btn-outline:hover {
+            background: #3498db;
+            color: white;
+        }
+
+        .no-premium-properties {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .view-all-container {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .btn-view-all {
+            background: white;
+            color: #667eea;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-view-all:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Full Width Cards Section */
+        .full-width-cards-section {
+            background: 
+                linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+                url('/home4.jpg') center center/cover no-repeat;
+            padding: 60px 0;
+            margin-top: 0;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .full-width-cards-container {
+            max-width: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .full-width-card {
+            background: transparent;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: none;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-left: 4px solid #ffffff;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            color: #ffffff;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: cardSlideIn 0.8s ease-out forwards;
+            scroll-margin-top: 100px;
+        }
+        
+        .full-width-card.active {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            z-index: 10;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-left-width: 8px;
+        }
+        
+        .full-width-card.inactive {
+            opacity: 0.3;
+            transform: scale(0.95);
+            filter: blur(2px);
+            pointer-events: none;
+        }
+        
+        .full-width-card.highlight {
+            animation: highlightPulse 2s ease-in-out;
+        }
+        
+        @keyframes highlightPulse {
+            0% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+            50% {
+                background: rgba(255, 255, 255, 0.15);
+                border-left-color: #3498db;
+            }
+            100% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+        }
+        
+        .services-card.highlight {
+            animation: highlightPulseGreen 2s ease-in-out;
+        }
+        
+        @keyframes highlightPulseGreen {
+            0% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+            50% {
+                background: rgba(255, 255, 255, 0.15);
+                border-left-color: #27ae60;
+            }
+            100% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+        }
+        
+        .contact-card.highlight {
+            animation: highlightPulseRed 2s ease-in-out;
+        }
+        
+        @keyframes highlightPulseRed {
+            0% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+            50% {
+                background: rgba(255, 255, 255, 0.15);
+                border-left-color: #e74c3c;
+            }
+            100% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+        }
+        
+        .full-width-card:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+        
+        .full-width-card:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+        
+        .full-width-card:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+        
+        .full-width-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-left-width: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .full-width-card h3 {
+            color: #ffffff;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+        }
+        
+        .full-width-card:hover h3 {
+            transform: translateX(10px);
+        }
+        
+        .full-width-card h3::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: currentColor;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .full-width-card:hover h3::before {
+            width: 8px;
+            height: 8px;
+            background: #ffffff;
+        }
+        
+        .full-width-card p {
+            color: #ffffff;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: transform 0.3s ease 0.1s;
+        }
+        
+        .full-width-card:hover p {
+            transform: translateX(5px);
+        }
+        
+        .contact-details {
+            margin-top: 1rem;
+            transition: transform 0.3s ease 0.2s;
+        }
+        
+        .full-width-card:hover .contact-details {
+            transform: translateX(5px);
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.6rem;
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .full-width-card:hover .contact-item {
+            transform: translateX(10px);
+        }
+        
+        .contact-item:hover {
+            color: #f0f0f0;
+            transform: translateX(15px) !important;
+        }
+        
+        .contact-item strong {
+            color: #ffffff;
+            min-width: 100px;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        
+        .contact-item:hover strong {
+            color: #3498db;
+        }
+        
+        .about-card {
+            border-left-color: #3498db;
+        }
+        
+        .about-card h3 {
+            color: #3498db;
+        }
+        
+        .about-card:hover {
+            border-left-color: #2980b9;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.3);
+        }
+        
+        .about-card.active {
+            border-left-color: #2980b9;
+            box-shadow: 0 20px 40px rgba(52, 152, 219, 0.4);
+        }
+        
+        .services-card {
+            border-left-color: #27ae60;
+        }
+        
+        .services-card h3 {
+            color: #27ae60;
+        }
+        
+        .services-card:hover {
+            border-left-color: #219a52;
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.3);
+        }
+        
+        .services-card.active {
+            border-left-color: #219a52;
+            box-shadow: 0 20px 40px rgba(39, 174, 96, 0.4);
+        }
+        
+        .contact-card {
+            border-left-color: #e74c3c;
+        }
+        
+        .contact-card h3 {
+            color: #e74c3c;
+        }
+        
+        .contact-card:hover {
+            border-left-color: #c0392b;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3);
+        }
+        
+        .contact-card.active {
+            border-left-color: #c0392b;
+            box-shadow: 0 20px 40px rgba(231, 76, 60, 0.4);
+        }
+        
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        .full-width-card {
+            animation: cardSlideIn 0.8s ease-out forwards, float 6s ease-in-out infinite;
+        }
+        
+        .full-width-card:nth-child(1) {
+            animation: cardSlideIn 0.8s ease-out forwards, float 6s ease-in-out 0s infinite;
+        }
+        
+        .full-width-card:nth-child(2) {
+            animation: cardSlideIn 0.8s ease-out forwards, float 6s ease-in-out 2s infinite;
+        }
+        
+        .full-width-card:nth-child(3) {
+            animation: cardSlideIn 0.8s ease-out forwards, float 6s ease-in-out 4s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .full-width-cards-section {
+                padding: 40px 0;
+            }
+            
+            .full-width-cards-container {
+                gap: 1.2rem;
+                padding: 0 15px;
+            }
+            
+            .full-width-card {
+                padding: 1.5rem;
+            }
+            
+            .full-width-card h3 {
+                font-size: 1.3rem;
+            }
+            
+            .contact-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.3rem;
+            }
+            
+            .contact-item strong {
+                min-width: auto;
+            }
+            
+            .full-width-card:hover {
+                transform: translateY(-5px) scale(1.01);
+            }
+            
+            .full-width-card.active {
+                transform: scale(1.02);
+            }
+
+            .premium-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .premium-header h2 {
+                font-size: 2rem;
+            }
+
+            .premium-header p {
+                font-size: 1rem;
+            }
+
+            .price-range-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .price-range-btn {
+                width: 200px;
+            }
+            
+            .full-width-card {
+                scroll-margin-top: 80px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .full-width-card {
+                padding: 1.2rem;
+            }
+            
+            .full-width-card:hover {
+                transform: translateY(-3px);
+            }
+            
+            .full-width-card:hover h3,
+            .full-width-card:hover p,
+            .full-width-card:hover .contact-details,
+            .full-width-card:hover .contact-item {
+                transform: none;
+            }
+            
+            .full-width-card.active {
+                transform: scale(1.01);
+            }
+            
+            .full-width-card {
+                scroll-margin-top: 60px;
+            }
+
+            .premium-actions {
+                flex-direction: column;
+            }
+
+            .premium-property-image {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Profile Section -->
+    <th:block th:if="${session.user != null}">
+        <div class="profile-section">
+            <div class="profile-container" id="profileContainer">
+                <div class="profile-display" id="profileDisplay">
+                    <th:block th:if="${session.user.profilePicture}">
+                        <img th:src="${session.user.profilePicture}" 
+                             alt="Profile" 
+                             class="profile-avatar"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    </th:block>
+                    <th:block th:unless="${session.user.profilePicture}">
+                        <div class="profile-avatar-fallback">
+                            <span th:text="${#strings.substring(session.user.name, 0, 1).toUpperCase()}">U</span>
+                        </div>
+                    </th:block>
+                    <div class="profile-info">
+                        <span class="profile-name" th:text="${session.user.name}">User Name</span>
+                        <span class="profile-role" th:text="${session.user.role.name()}">LANDLORD</span>
+                    </div>
+                </div>
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a th:href="@{/dashboard/profile}" class="dropdown-item">
+                        <span>✏️</span>
+                        <span>Edit Profile</span>
+                    </a>
+                    <a th:href="@{/dashboard}" class="dropdown-item">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <th:block th:if="${session.user.role.name() == 'LANDLORD' or session.user.role.name() == 'ADMIN'}">
+                        <a th:href="@{/property/add}" class="dropdown-item">
+                            <span>➕</span>
+                            <span>Add Property</span>
+                        </a>
+                        <a th:href="@{/dashboard/my-properties}" class="dropdown-item">
+                            <span>🏠</span>
+                            <span>My Properties</span>
+                        </a>
+                    </th:block>
+                    
+                    <div class="dropdown-divider"></div>
+                    
+                    <a th:href="@{/auth/logout}" class="dropdown-item">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="hero-row-flex">
+                    <h1 class="logo">Kigali Rental Finder</h1>
+                    <div class="nav-links hero-nav">
+                        <a th:href="@{/}">Home</a>
+                        <a th:href="@{/properties}">Properties</a>
+                        <a href="#about">About Us</a>
+                        <a href="#contact">Contact Us</a>
+                        <a href="#services">Our Service</a>
+                        
+                        <!-- Only show login link if user is not logged in -->
+                        <th:block th:if="${session.user == null}">
+                            <a th:href="@{/auth/login}" class="login-link">Login</a>
+                        </th:block>
+                    </div>
+                    <!-- Hamburger menu removed -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="hero-bg">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Welcome to Kigali Rental Finder</h1>
+            <p>Find the best places to rent in Kigali. Fast, secure, and easy booking with genuine properties and direct contact with landlords.</p>
+            
+            <!-- Price Range Search Section -->
+            <div class="price-search-panel">
+                <div class="search-title">Search Popular Rentals by Price Range</div>
+                <form th:action="@{/}" method="get" class="price-search-form">
+                    <div style="display: flex; gap: 15px; width: 100%;">
+                        <div class="search-field">
+                            <label for="minPrice">Minimum Price (RWF)</label>
+                            <input type="number" id="minPrice" name="minPrice" 
+                                   th:value="${minPrice}" 
+                                   min="0" 
+                                   step="50000"
+                                   placeholder="e.g., 100000">
+                        </div>
+                        <div class="search-field">
+                            <label for="maxPrice">Maximum Price (RWF)</label>
+                            <input type="number" id="maxPrice" name="maxPrice" 
+                                   th:value="${maxPrice}" 
+                                   min="0" 
+                                   step="50000"
+                                   placeholder="e.g., 500000">
+                        </div>
+                        <div class="search-actions">
+                            <button type="submit" class="btn">Search</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Premium Properties Section -->
+    <section class="premium-properties-section">
+        <div class="premium-container">
+            <div class="premium-header">
+                <h2>Premium Rentals</h2>
+                <p>Discover our most exclusive and luxurious properties available for rent in Kigali</p>
+            </div>
+
+            <!-- Price Range Search for Premium Properties -->
+            <div class="price-range-search">
+                <h3>Search Premium Rentals by Price Range</h3>
+                <div class="price-range-buttons">
+                    <button class="price-range-btn active" data-min="0" data-max="300000">Under RWF 300K</button>
+                    <button class="price-range-btn" data-min="300000" data-max="500000">RWF 300K - 500K</button>
+                    <button class="price-range-btn" data-min="500000" data-max="800000">RWF 500K - 800K</button>
+                    <button class="price-range-btn" data-min="800000" data-max="1200000">RWF 800K - 1.2M</button>
+                    <button class="price-range-btn" data-min="1200000" data-max="0">Above RWF 1.2M</button>
+                </div>
+                <button class="search-premium-btn" id="searchPremiumBtn">
+                    Search Premium Properties
+                </button>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p>Loading premium properties...</p>
+            </div>
+
+            <!-- Premium Properties Grid -->
+            <div class="premium-grid" id="premiumPropertiesGrid">
+                <!-- Premium properties will be loaded here dynamically -->
+                <div class="no-premium-properties" id="noPremiumProperties">
+                    <p>Select a price range and click "Search Premium Properties" to view available premium rentals.</p>
+                </div>
+            </div>
+
+            <div class="view-all-container">
+                <a th:href="@{/properties}" class="btn-view-all">View All Properties</a>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Full Width Cards Section -->
+    <section class="full-width-cards-section">
+        <div class="full-width-cards-container">
+            <!-- About Us Card -->
+            <div class="full-width-card about-card" id="about">
+                <h3>About Us</h3>
+                <p>Kigali Rental Finder (KRF) is a smart platform designed to simplify house and apartment hunting across Kigali.</p>
+                <p>We connect tenants with verified landlords by providing up-to-date property listings that include photos, prices, and contact details.</p>
+                <p>Our mission is to make renting easy, transparent, and accessible for everyone — whether you're a student, professional, or family looking for your next home.</p>
+            </div>
+            
+            <!-- Our Services Card -->
+            <div class="full-width-card services-card" id="services">
+                <h3>Our Services</h3>
+                <p>We help people easily find houses and rooms for rent in Kigali.</p>
+                <p>Landlords can also post their properties with photos, prices, and contact info.</p>
+            </div>
+            
+            <!-- Contact Us Card -->
+            <div class="full-width-card contact-card" id="contact">
+                <h3>Contact Us</h3>
+                <p>We'd love to hear from you!</p>
+                <div class="contact-details">
+                    <div class="contact-item">
+                        <strong>Address:</strong>
+                        <span>KN 3 Rd, Kigali City, Rwanda</span>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Email:</strong>
+                        <span>support@krf.rw</span>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Phone:</strong>
+                        <span>+250 783 655 163</span>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Hours:</strong>
+                        <span>Monday – Saturday, 8:00 AM – 6:00 PM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+    // Profile dropdown functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const profileContainer = document.getElementById('profileContainer');
+        const profileDisplay = document.getElementById('profileDisplay');
+        const profileDropdown = document.getElementById('profileDropdown');
+        
+        if (profileDisplay && profileDropdown) {
+            // Toggle dropdown on profile click
+            profileDisplay.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!profileContainer.contains(e.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+            
+            // Close dropdown when pressing Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+            
+            // Close dropdown when a dropdown item is clicked
+            const dropdownItems = profileDropdown.querySelectorAll('.dropdown-item');
+            dropdownItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    profileDropdown.classList.remove('show');
+                });
+            });
+        }
+        
+        // Handle profile image loading errors
+        const profileImages = document.querySelectorAll('.profile-avatar');
+        profileImages.forEach(img => {
+            img.addEventListener('error', function() {
+                const fallback = this.nextElementSibling;
+                if (fallback && fallback.classList.contains('profile-avatar-fallback')) {
+                    this.style.display = 'none';
+                    fallback.style.display = 'flex';
+                }
+            });
+        });
+
+        // Premium Properties Search Functionality
+        const priceRangeBtns = document.querySelectorAll('.price-range-btn');
+        const searchPremiumBtn = document.getElementById('searchPremiumBtn');
+        const premiumPropertiesGrid = document.getElementById('premiumPropertiesGrid');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const noPremiumProperties = document.getElementById('noPremiumProperties');
+        
+        let selectedMinPrice = 0;
+        let selectedMaxPrice = 300000;
+        
+        // Set up price range button clicks
+        priceRangeBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                priceRangeBtns.forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                // Update selected price range
+                selectedMinPrice = parseInt(this.getAttribute('data-min'));
+                selectedMaxPrice = parseInt(this.getAttribute('data-max'));
+            });
+        });
+        
+        // Search premium properties functionality
+        searchPremiumBtn.addEventListener('click', function() {
+            searchPremiumProperties(selectedMinPrice, selectedMaxPrice);
+        });
+        
+        function searchPremiumProperties(minPrice, maxPrice) {
+            // Show loading spinner
+            loadingSpinner.style.display = 'block';
+            premiumPropertiesGrid.innerHTML = '';
+            noPremiumProperties.style.display = 'none';
+            
+            // Prepare the query parameters
+            const params = new URLSearchParams();
+            params.append('minPrice', minPrice);
+            if (maxPrice > 0) {
+                params.append('maxPrice', maxPrice);
+            }
+            
+            // Make API call to fetch premium properties - FIXED ENDPOINT
+            fetch(`/api/properties/premium?${params.toString()}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(properties => {
+                    // Hide loading spinner
+                    loadingSpinner.style.display = 'none';
+                    
+                    if (properties && properties.length > 0) {
+                        displayPremiumProperties(properties);
+                    } else {
+                        showNoPropertiesMessage();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching premium properties:', error);
+                    loadingSpinner.style.display = 'none';
+                    showNoPropertiesMessage('Error loading properties. Please try again.');
+                });
+        }
+        
+        function displayPremiumProperties(properties) {
+            premiumPropertiesGrid.innerHTML = '';
+            
+            properties.forEach(property => {
+                const propertyCard = createPremiumPropertyCard(property);
+                premiumPropertiesGrid.appendChild(propertyCard);
+            });
+        }
+        
+        function createPremiumPropertyCard(property) {
+            const card = document.createElement('div');
+            card.className = 'premium-property-card';
+            
+            // Format price with commas
+            const formattedPrice = new Intl.NumberFormat('en-RW').format(property.price);
+            
+            card.innerHTML = `
+                <div class="premium-badge">⭐ PREMIUM</div>
+                <div class="premium-property-image">
+                    ${property.imagePath ? 
+                        `<img src="${property.imagePath}" alt="${property.title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">` : 
+                        ''
+                    }
+                    <div class="no-image" style="height: 100%; display: ${property.imagePath ? 'none' : 'flex'}; align-items: center; justify-content: center; background: #34495e; color: white; font-size: 1rem;">
+                        Premium Property
+                    </div>
+                </div>
+                <div class="premium-property-info">
+                    <span class="premium-property-category">${property.category.displayName}</span>
+                    <h4>${property.title}</h4>
+                    <p class="premium-property-location">📍 ${property.location}</p>
+                    <p class="premium-property-price">RWF ${formattedPrice} / month</p>
+                    <div class="premium-property-details">
+                        <span class="premium-property-detail">
+                            🛏 ${property.bedrooms} bed${property.bedrooms !== 1 ? 's' : ''}
+                        </span>
+                        <span class="premium-property-detail">
+                            🚿 ${property.bathrooms} bath${property.bathrooms !== 1 ? 's' : ''}
+                        </span>
+                        ${property.areaSqm ? `
+                        <span class="premium-property-detail">
+                            📐 ${property.areaSqm} m²
+                        </span>
+                        ` : ''}
+                    </div>
+                    <p class="premium-property-description">${property.description}</p>
+                    <div class="premium-property-actions">
+                        <a href="/property/${property.id}" class="premium-btn">View Details</a>
+                        <button class="premium-btn premium-btn-outline" onclick="toggleFavorite(this)" data-property-id="${property.id}">
+                            🤍 Favorite
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            return card;
+        }
+        
+        function showNoPropertiesMessage(message = 'No premium properties found in this price range.') {
+            noPremiumProperties.innerHTML = `<p>${message}</p>`;
+            noPremiumProperties.style.display = 'block';
+            premiumPropertiesGrid.appendChild(noPremiumProperties);
+        }
+        
+        // Add favorite functionality
+        window.toggleFavorite = function(button) {
+            const propertyId = button.getAttribute('data-property-id');
+            // Add your favorite toggle logic here
+            console.log('Toggle favorite for property:', propertyId);
+            
+            // Toggle heart icon
+            if (button.textContent.includes('🤍')) {
+                button.textContent = '❤️ Favorite';
+                button.classList.remove('premium-btn-outline');
+            } else {
+                button.textContent = '🤍 Favorite';
+                button.classList.add('premium-btn-outline');
+            }
+        };
+
+        // Load initial premium properties
+        searchPremiumProperties(selectedMinPrice, selectedMaxPrice);
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - Kigali Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Profile Section -->
+    <th:block th:if="${session.user != null}">
+        <div class="profile-section">
+            <div class="profile-container" id="profileContainer">
+                <div class="profile-display" id="profileDisplay">
+                    <th:block th:if="${session.user.profilePicture}">
+                        <img th:src="${session.user.profilePicture}" 
+                             alt="Profile" 
+                             class="profile-avatar"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    </th:block>
+                    <th:block th:unless="${session.user.profilePicture}">
+                        <div class="profile-avatar-fallback">
+                            <span th:text="${#strings.substring(session.user.name, 0, 1).toUpperCase()}">U</span>
+                        </div>
+                    </th:block>
+                    <div class="profile-info">
+                        <span class="profile-name" th:text="${session.user.name}">User Name</span>
+                        <span class="profile-role" th:text="${session.user.role.name()}">LANDLORD</span>
+                    </div>
+                </div>
+                
+                <div class="profile-dropdown" id="profileDropdown">
+                    <a th:href="@{/dashboard/profile}" class="dropdown-item">
+                        <span>✏️</span>
+                        <span>Edit Profile</span>
+                    </a>
+                    <a th:href="@{/dashboard}" class="dropdown-item">
+                        <span>📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <th:block th:if="${session.user.role.name() == 'LANDLORD' or session.user.role.name() == 'ADMIN'}">
+                        <a th:href="@{/property/add}" class="dropdown-item">
+                            <span>➕</span>
+                            <span>Add Property</span>
+                        </a>
+                        <a th:href="@{/dashboard/my-properties}" class="dropdown-item">
+                            <span>🏠</span>
+                            <span>My Properties</span>
+                        </a>
+                    </th:block>
+                    
+                    <div class="dropdown-divider"></div>
+                    
+                    <a th:href="@{/auth/logout}" class="dropdown-item">
+                        <span>🚪</span>
+                        <span>Logout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </th:block>
+
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="hero-row-flex">
+                    <h1 class="logo">Kigali Rental Finder</h1>
+                    <div class="nav-links hero-nav">
+                        <a th:href="@{/}">Home</a>
+                        <a th:href="@{/properties}">Properties</a>
+                        <a href="#about">About Us</a>
+                        <a href="#contact">Contact Us</a>
+                        <a href="#services">Our Service</a>
+                        
+                        <!-- Only show login link if user is not logged in -->
+                        <th:block th:if="${session.user == null}">
+                            <a th:href="@{/auth/login}" class="login-link">Login</a>
+                        </th:block>
+                    </div>
+                    <!-- Hamburger menu removed -->
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="form-container">
+            <h2>Edit Profile</h2>
+            
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form th:action="@{/dashboard/profile}" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" th:value="${user.name}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" name="bio" rows="4" th:text="${user.bio}" placeholder="Tell us about yourself..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="profilePicture">Profile Picture</label>
+                    <div th:if="${user.profilePicture}" style="margin-bottom:8px">
+                        <img th:src="@{${user.profilePicture}}" alt="Current avatar" style="width:64px;height:64px;border-radius:50%;object-fit:cover;">
+                    </div>
+                    <input type="file" id="profilePicture" name="profilePicture" accept="image/*">
+                    <small>Upload a profile picture (optional)</small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                    <a th:href="@{/dashboard}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+    // Profile dropdown functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const profileContainer = document.getElementById('profileContainer');
+        const profileDisplay = document.getElementById('profileDisplay');
+        const profileDropdown = document.getElementById('profileDropdown');
+        
+        if (profileDisplay && profileDropdown) {
+            profileDisplay.addEventListener('click', function(e) {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+            });
+            
+            document.addEventListener('click', function(e) {
+                if (!profileContainer.contains(e.target)) {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    profileDropdown.classList.remove('show');
+                }
+            });
+            
+            const dropdownItems = profileDropdown.querySelectorAll('.dropdown-item');
+            dropdownItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    profileDropdown.classList.remove('show');
+                });
+            });
+        }
+        
+        const profileImages = document.querySelectorAll('.profile-avatar');
+        profileImages.forEach(img => {
+            img.addEventListener('error', function() {
+                const fallback = this.nextElementSibling;
+                if (fallback && fallback.classList.contains('profile-avatar-fallback')) {
+                    this.style.display = 'none';
+                    fallback.style.display = 'flex';
+                }
+            });
+        });
+    });
+    </script>
+</body>
+</html>

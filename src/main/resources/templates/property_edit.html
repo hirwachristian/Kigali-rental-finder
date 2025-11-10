@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Property - Kigali Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+    .form-container { max-width: 900px; margin: 0 auto; }
+    .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    </style>
+    </head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="hero-row-flex">
+                    <h1 class="logo">Kigali Rental Finder</h1>
+                    <div class="nav-links hero-nav">
+                        <a th:href="@{/}">Home</a>
+                        <a th:href="@{/properties}">Properties</a>
+                        <a href="#about">About Us</a>
+                        <a href="#contact">Contact Us</a>
+                        <a href="#services">Our Service</a>
+                        <th:block th:if="${session.user == null}">
+                            <a th:href="@{/auth/login}" class="login-link">🔒 Login</a>
+                        </th:block>
+                        <th:block th:if="${session.user != null}">
+                            <a th:href="@{/dashboard/profile}">Edit Profile</a>
+                            <a th:href="@{/auth/logout}">Logout</a>
+                        </th:block>
+                    </div>
+                    <button class="hero-menu-btn hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="form-container">
+            <h2>Edit Property</h2>
+
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form th:action="@{/dashboard/property/edit/{id}(id=${property.id})}" method="post" th:object="${property}" enctype="multipart/form-data">
+                <input type="hidden" th:if="${_csrf != null}" name="_csrf" th:value="${_csrf.token}">
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h3>Basic Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="title">Property Title:</label>
+                            <input type="text" id="title" th:field="*{title}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Location:</label>
+                            <input type="text" id="location" th:field="*{location}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Property Type:</label>
+                            <select id="category" th:field="*{category}" required>
+                                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Details</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="price">Monthly Price (RWF):</label>
+                            <input type="number" id="price" th:field="*{price}" required min="0" step="1000">
+                        </div>
+                        <div class="form-group">
+                            <label for="bedrooms">Bedrooms:</label>
+                            <input type="number" id="bedrooms" th:field="*{bedrooms}" required min="0" max="20">
+                        </div>
+                        <div class="form-group">
+                            <label for="bathrooms">Bathrooms:</label>
+                            <input type="number" id="bathrooms" th:field="*{bathrooms}" required min="0" max="20">
+                        </div>
+                        <div class="form-group">
+                            <label for="areaSqm">Area (m²):</label>
+                            <input type="number" id="areaSqm" th:field="*{areaSqm}" min="0" step="0.1">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Amenities</h3>
+                    <div class="form-row">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasWifi" name="hasWifi" th:checked="${property.hasWifi}">
+                            <label for="hasWifi">WiFi Available</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasParking" name="hasParking" th:checked="${property.hasParking}">
+                            <label for="hasParking">Parking Available</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isFurnished" name="isFurnished" th:checked="${property.isFurnished}">
+                            <label for="isFurnished">Furnished</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasAirConditioning" name="hasAirConditioning" th:checked="${property.hasAirConditioning}">
+                            <label for="hasAirConditioning">Air Conditioning</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Media</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Current Image:</label>
+                            <div>
+                                <img th:if="${property.imagePath}" th:src="@{${property.imagePath}}" alt="Current" style="width:140px;height:100px;object-fit:cover;border-radius:6px">
+                                <div th:unless="${property.imagePath}" class="no-image" style="width:140px;height:100px;display:flex;align-items:center;justify-content:center;border:1px dashed #ddd;border-radius:6px">No Image</div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="imageFile">Replace Image (optional):</label>
+                            <input type="file" id="imageFile" name="imageFile" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Description & Contact</h3>
+                    <div class="form-group">
+                        <label for="description">Description:</label>
+                        <textarea id="description" th:field="*{description}" rows="4"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactInfo">Contact Phone:</label>
+                        <input type="text" id="contactInfo" th:field="*{contactInfo}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">Contact Email (optional):</label>
+                        <input type="email" id="contactEmail" th:field="*{contactEmail}">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <a th:href="@{/dashboard}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+</body>
+</html>
+
+

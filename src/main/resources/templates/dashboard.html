@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Kigali Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="hero-row-flex">
+                    <h1 class="logo">Kigali Rental Finder</h1>
+                    <div class="nav-links hero-nav">
+                        <a th:href="@{/}">Home</a>
+                        <a th:href="@{/properties}">Properties</a>
+                        <a href="#about">About Us</a>
+                        <a href="#contact">Contact Us</a>
+                        <a href="#services">Our Service</a>
+                        <th:block th:if="${session.user == null}">
+                            <a th:href="@{/auth/login}" class="login-link">🔒 Login</a>
+                        </th:block>
+                        <th:block th:if="${session.user != null}">
+                            <a th:href="@{/dashboard/profile}">Edit Profile</a>
+                            <a th:href="@{/auth/logout}">Logout</a>
+                        </th:block>
+                    </div>
+                    <button class="hero-menu-btn hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+        <section class="dashboard">
+            <h2>Your Dashboard</h2>
+            
+            <!-- User Info Section -->
+            <div class="dashboard-section">
+                <h3>Profile Information</h3>
+                <div class="user-info">
+                    <p><strong>Name:</strong> <span th:text="${session.user.name}"></span></p>
+                    <p><strong>Email:</strong> <span th:text="${session.user.email}"></span></p>
+                    <p><strong>Role:</strong> <span th:text="${session.user.role.name()}"></span></p>
+                </div>
+                <a th:href="@{/dashboard/profile}" class="btn btn-outline">Edit Profile</a>
+            </div>
+            <!-- Update the Favorites link in navigation -->
+<a th:href="@{/favorites}" class="favorites-nav-link">
+    🤍 Favorites
+    <span th:if="${session.user != null}" 
+          th:text="${@propertyService.getUserFavoriteCount(session.user.id)}"
+          class="favorite-count-badge"
+          id="favoriteCountBadge">
+    </span>
+</a>
+
+            <!-- Properties Section for Landlords -->
+            <th:block th:if="${session.user.role.name() == 'LANDLORD' or session.user.role.name() == 'ADMIN'}">
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h3>Your Properties</h3>
+                        <a th:href="@{/property/add}" class="btn btn-primary">Add New Property</a>
+                    </div>
+                    
+                    <div th:if="${properties != null and !properties.empty}" class="properties-grid">
+                        <div th:each="property : ${properties}" class="property-card">
+                            <div class="property-image">
+                                <img th:if="${property.imagePath}" th:src="@{${property.imagePath}}" 
+                                     alt="Property Image" onerror="this.style.display='none'">
+                                <div th:unless="${property.imagePath}" class="no-image">No Image</div>
+                            </div>
+                            
+                            <div class="property-info">
+                                <span class="property-category" th:text="${property.category.displayName}"></span>
+                                <h4 th:text="${property.title}"></h4>
+                                <p class="property-location" th:text="${property.location}"></p>
+                                <p class="property-price" th:text="'RWF ' + ${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}"></p>
+                                
+                                <div class="property-actions">
+                                    <a th:href="@{/property/{id}(id=${property.id})}" class="btn btn-outline">View</a>
+                                    <a th:href="@{/dashboard/property/edit/{id}(id=${property.id})}" class="btn btn-secondary">Edit</a>
+                                    <form th:action="@{/dashboard/property/delete/{id}(id=${property.id})}" method="post" style="display: inline;">
+                                        <input type="hidden" th:if="${_csrf != null}" name="_csrf" th:value="${_csrf.token}">
+                                        <button type="submit" class="btn btn-danger" 
+                                                onclick="return confirm('Are you sure you want to delete this property?')">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${properties == null or properties.empty}" class="no-properties">
+                        <p>You haven't listed any properties yet.</p>
+                        <a th:href="@{/property/add}" class="btn btn-primary">Add Your First Property</a>
+                    </div>
+                </div>
+            </th:block>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Kigali Rental Finder. All rights reserved.</p>
+        </div>
+    </footer>
+<script>
+// Drawer + theme
+(function(){
+    function openDrawer(){ const d = document.getElementById('sideDrawer'); if (d) d.classList.add('open'); }
+    function closeDrawer(){ const d = document.getElementById('sideDrawer'); if (d) d.classList.remove('open'); }
+    document.addEventListener('DOMContentLoaded', function(){
+        const btn = document.getElementById('hamburgerBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        if(btn) btn.addEventListener('click', openDrawer);
+        document.addEventListener('click', function(e){if(e.target && e.target.id==='drawerClose') closeDrawer();});
+        document.addEventListener('click', function(e){if(e.target && e.target.classList && e.target.classList.contains('drawer-backdrop')) closeDrawer();}); 
+        const saved = localStorage.getItem('theme');
+        if(saved === 'dark') document.documentElement.classList.add('dark-mode');
+        if(themeToggle){
+            themeToggle.checked = document.documentElement.classList.contains('dark-mode');
+            themeToggle.addEventListener('change', ()=>{
+                document.documentElement.classList.toggle('dark-mode', themeToggle.checked);
+                localStorage.setItem('theme', themeToggle.checked ? 'dark' : 'light');
+            });
+        }
+    });
+})();
+</script>
+<style>
+/* Nav layout - keep on one line and links white */
+.navbar .nav-links { display: flex; align-items: center; gap: 1rem; flex-wrap: nowrap; }
+.navbar .nav-links a { color: #ffffff; white-space: nowrap; }
+.favorites-nav-link { color: #ffffff; }
+.hamburger { background: transparent; border: 0; color: #fff; font-size: 28px; cursor: pointer; margin-right: 12px; }
+.drawer { position: fixed; inset: 0; display: none; z-index: 3000; }
+.drawer.open { display: block; }
+.drawer-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+.drawer-panel { position: absolute; top:0; left:0; width: 280px; height: 100%; background: #1f2937; color: #fff; padding: 16px; box-shadow: 2px 0 20px rgba(0,0,0,.3); }
+.drawer-header { display:flex; align-items:center; justify-content: space-between; margin-bottom: 12px; }
+.drawer-header button { background: transparent; border:0; color:#fff; font-size:20px; cursor:pointer; }
+.drawer a { display:block; color:#fff; text-decoration:none; padding:8px 0; }
+.theme-row { display:flex; align-items:center; justify-content: space-between; margin-top: 8px; }
+.switch { position: relative; display:inline-block; width:42px; height:22px; }
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#888;transition:.2s;border-radius:22px}
+.slider:before{position:absolute;content:"";height:18px;width:18px;left:2px;bottom:2px;background:#fff;transition:.2s;border-radius:50%}
+input:checked + .slider{background:#22c55e}
+input:checked + .slider:before{transform:translateX(20px)}
+.dark-mode body, .dark-mode .container { background:#0f172a; color:#e5e7eb; }
+.dark-mode .navbar { background:#111827; }
+.dark-mode .nav-links a { color:#e5e7eb; }
+</style>
+<!-- Drawer -->
+<div class="drawer" id="sideDrawer">
+    <div class="drawer-backdrop"></div>
+    <div class="drawer-panel">
+        <div class="drawer-header">
+            <strong>Menu</strong>
+            <button id="drawerClose" aria-label="Close">✕</button>
+        </div>
+        <a th:href="@{/}">🏠 Home</a>
+        <a th:href="@{/properties}">🏘 Properties</a>
+        <a href="#about">ℹ️ About Us</a>
+        <a href="#contact">✉️ Contact Us</a>
+        <a href="#services">🛠 Our Service</a>
+        <a th:href="@{/dashboard/profile}">⚙️ Edit Profile</a>
+        <a th:href="@{/auth/logout}">🚪 Logout</a>
+        <div class="theme-row">
+            <span>🌙 Dark Mode</span>
+            <label class="switch">
+                <input type="checkbox" id="themeToggle">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+</div>
+</body>
+</html>

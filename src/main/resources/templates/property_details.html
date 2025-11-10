@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${property.title} + ' - Kigali Rental Finder'">Property Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Profile Menu Styles - Matching Homepage */
+        .profile-menu {
+            position: relative;
+            margin-left: 0.5rem;
+        }
+        
+        .profile-trigger {
+            background: transparent;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+        
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+        }
+        
+        .avatar-fallback {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #2c3e50;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid #ffffff;
+            font-size: 1.2rem;
+        }
+        
+        .profile-dropdown {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            min-width: 220px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            display: none;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        
+        .profile-dropdown.show {
+            display: block;
+        }
+        
+        .profile-dropdown a {
+            display: block;
+            padding: 10px 12px;
+            color: #2c3e50;
+            text-decoration: none;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .profile-dropdown a:last-child {
+            border-bottom: none;
+        }
+        
+        .profile-dropdown a:hover {
+            background: #f6f8fa;
+        }
+        
+        .profile-header {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+        }
+        
+        .profile-header .avatar-sm {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #2c3e50;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .profile-header .avatar-sm img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-header .user-meta {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .user-email {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 6px 0;
+        }
+
+        /* Nav layout - keep on one line and links white */
+        .navbar .nav-links { display: flex; align-items: center; gap: 1rem; flex-wrap: nowrap; }
+        .navbar .nav-links a { color: #ffffff; white-space: nowrap; }
+        .favorites-nav-link { color: #ffffff; }
+        .hamburger { background: transparent; border: 0; color: #fff; font-size: 28px; cursor: pointer; margin-right: 12px; }
+        .drawer { position: fixed; inset: 0; display: none; z-index: 3000; }
+        .drawer.open { display: block; }
+        .drawer-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
+        .drawer-panel { position: absolute; top:0; left:0; width: 280px; height: 100%; background: #1f2937; color: #fff; padding: 16px; box-shadow: 2px 0 20px rgba(0,0,0,.3); }
+        .drawer-header { display:flex; align-items:center; justify-content: space-between; margin-bottom: 12px; }
+        .drawer-header button { background: transparent; border:0; color:#fff; font-size:20px; cursor:pointer; }
+        .drawer a { display:block; color:#fff; text-decoration:none; padding:8px 0; }
+        .theme-row { display:flex; align-items:center; justify-content: space-between; margin-top: 8px; }
+        .switch { position: relative; display:inline-block; width:42px; height:22px; }
+        .switch input{opacity:0;width:0;height:0}
+        .slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#888;transition:.2s;border-radius:22px}
+        .slider:before{position:absolute;content:"";height:18px;width:18px;left:2px;bottom:2px;background:#fff;transition:.2s;border-radius:50%}
+        input:checked + .slider{background:#22c55e}
+        input:checked + .slider:before{transform:translateX(20px)}
+
+        .favorite-heart-detail {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 2;
+        }
+
+        .favorite-heart-detail .heart-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        /* Carousel styles */
+        .carousel { position: relative; }
+        .carousel-main { position: relative; width: 100%; overflow: hidden; border-radius: 8px; }
+        .carousel-main img { display: none; width: 100%; height: auto; object-fit: cover; }
+        .carousel-main img.active { display: block; }
+        .carousel-controls { position: absolute; top: 50%; left: 0; right: 0; display: flex; justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
+        .carousel-controls button { pointer-events: all; background: rgba(0,0,0,0.5); color: #fff; border: 0; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+        .carousel-thumbs { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .carousel-thumbs img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; cursor: pointer; opacity: 0.7; border: 2px solid transparent; }
+        .carousel-thumbs img.selected { opacity: 1; border-color: #e74c3c; }
+
+        /* Dark mode */
+        .dark-mode body, .dark-mode .container { background:#0f172a; color:#e5e7eb; }
+        .dark-mode .navbar { background:#111827; }
+        .dark-mode .nav-links a { color:#e5e7eb; }
+        
+        @media (max-width: 768px) {
+            .profile-trigger span {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="hero-row-flex">
+                    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+                    <h1 class="logo">Kigali Rental Finder</h1>
+                    <div class="nav-links hero-nav">
+                        <a th:href="@{/}">Home</a>
+                        <a th:href="@{/properties}">Properties</a>
+                        <a href="#about">About Us</a>
+                        <a href="#contact">Contact Us</a>
+                        <a href="#services">Our Service</a>
+                        
+                        <!-- Profile Menu for logged-in users - Matching Homepage Style -->
+                        <th:block th:if="${session.user != null}">
+                            <div class="profile-menu">
+                                <button class="profile-trigger" id="profileTrigger" aria-expanded="false">
+                                    <th:block th:if="${session.user.profilePicture != null}">
+                                        <img th:src="@{${session.user.profilePicture}}" alt="Profile" class="avatar">
+                                    </th:block>
+                                    <th:block th:unless="${session.user.profilePicture != null}">
+                                        <div class="avatar-fallback">
+                                            <span th:text="${#strings.substring(session.user.name, 0, 1)}"></span>
+                                        </div>
+                                    </th:block>
+                                    <span th:text="${session.user.name}"></span>
+                                </button>
+                                <div class="profile-dropdown" id="profileDropdown">
+                                    <div class="profile-header">
+                                        <div class="avatar-sm">
+                                            <th:block th:if="${session.user.profilePicture != null}">
+                                                <img th:src="@{${session.user.profilePicture}}" alt="Profile">
+                                            </th:block>
+                                            <th:block th:unless="${session.user.profilePicture != null}">
+                                                <span th:text="${#strings.substring(session.user.name, 0, 1)}"></span>
+                                            </th:block>
+                                        </div>
+                                        <div class="user-meta">
+                                            <div class="user-name" th:text="${session.user.name}"></div>
+                                            <div class="user-email" th:text="${session.user.email}"></div>
+                                        </div>
+                                    </div>
+                                    <a th:href="@{/dashboard/profile}">Edit Profile</a>
+                                    <a th:href="@{/dashboard}">Dashboard</a>
+                                    <div class="divider"></div>
+                                    <a th:href="@{/auth/logout}">Logout</a>
+                                </div>
+                            </div>
+                        </th:block>
+                        
+                        <th:block th:if="${session.user == null}">
+                            <a th:href="@{/auth/login}" class="login-link">🔒 Login</a>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div class="property-details">
+            
+            <div class="property-detail-card">
+                <!-- Property Images: Gallery + Carousel -->
+                <div class="property-detail-image">
+                    <div class="carousel" th:if="${images != null and !images.empty}">
+                        <div class="carousel-main">
+                            <img th:each="img,iter : ${images}"
+                                 th:src="@{${img.imagePath}}"
+                                 th:classappend="${iter.index == 0} ? 'active' : ''"
+                                 alt="Property Image"
+                                 onerror="this.style.display='none'">
+                        </div>
+                        <div class="carousel-controls">
+                            <button type="button" class="carousel-prev" onclick="carouselPrev()">‹</button>
+                            <button type="button" class="carousel-next" onclick="carouselNext()">›</button>
+                        </div>
+                        <div class="carousel-thumbs">
+                            <img th:each="img,iter : ${images}"
+                                 th:src="@{${img.imagePath}}"
+                                 th:attr="data-index=${iter.index}"
+                                 th:classappend="${iter.index == 0} ? 'selected' : ''"
+                                 alt="Thumb"
+                                 onclick="carouselGoTo(this.getAttribute('data-index'))">
+                        </div>
+                    </div>
+                    <div th:unless="${images != null and !images.empty}">
+                    <img th:if="${property.imagePath}" th:src="@{${property.imagePath}}" 
+                         alt="Property Image" onerror="this.style.display='none'">
+                    <div th:unless="${property.imagePath}" class="no-image large">No Image Available</div>
+                    </div>
+                    
+                    <!-- Favorite Heart Button -->
+                    <div class="favorite-heart-detail">
+                        <button class="heart-btn" 
+                                th:data-property-id="${property.id}"
+                                th:classappend="${session.user != null && @propertyService.isPropertyInUserFavorites(property.id, session.user.id)} ? 'favorited' : ''"
+                                onclick="toggleFavorite(this)">
+                            <span th:if="${session.user != null && @propertyService.isPropertyInUserFavorites(property.id, session.user.id)}">❤️</span>
+                            <span th:unless="${session.user != null && @propertyService.isPropertyInUserFavorites(property.id, session.user.id)}">🤍</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Property Information -->
+                <div class="property-detail-info">
+                    <!-- Header with Category -->
+                    <div class="property-header">
+                        <span class="property-category" th:text="${property.category.displayName}"></span>
+                        <h2 th:text="${property.title}"></h2>
+                    </div>
+                    
+                    <!-- Price and Location -->
+                    <div class="property-meta">
+                        <div class="location-info">
+                            <span class="location" th:text="${property.location}"></span>
+                            <span class="price" th:text="'RWF ' + ${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')} + ' / month'"></span>
+                        </div>
+                    </div>
+
+                    <!-- Property Specifications -->
+                    <div class="specifications-grid">
+                        <div class="spec-item">
+                            <div class="spec-icon">🛏️</div>
+                            <div class="spec-content">
+                                <span class="spec-value" th:text="${property.bedrooms}"></span>
+                                <span class="spec-label">Bedroom<span th:if="${property.bedrooms != 1}">s</span></span>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon">🚿</div>
+                            <div class="spec-content">
+                                <span class="spec-value" th:text="${property.bathrooms}"></span>
+                                <span class="spec-label">Bathroom<span th:if="${property.bathrooms != 1}">s</span></span>
+                            </div>
+                        </div>
+                        <div class="spec-item" th:if="${property.areaSqm}">
+                            <div class="spec-icon">📐</div>
+                            <div class="spec-content">
+                                <span class="spec-value" th:text="${#numbers.formatDecimal(property.areaSqm, 1, 2)}"></span>
+                                <span class="spec-label">m²</span>
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-icon">🏠</div>
+                            <div class="spec-content">
+                                <span class="spec-value" th:text="${property.category.displayName}"></span>
+                                <span class="spec-label">Type</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Amenities Section -->
+                    <div class="amenities-section" th:if="${(property.hasWifi ?: false) or (property.hasParking ?: false) or (property.isFurnished ?: false) or (property.hasAirConditioning ?: false)}">
+                        <h3>🏠 Amenities & Features</h3>
+                        <div class="amenities-list">
+                            <div class="amenity-item" th:if="${property.hasWifi ?: false}">
+                                <span class="amenity-icon">📶</span>
+                                <span>High-Speed WiFi</span>
+                            </div>
+                            <div class="amenity-item" th:if="${property.hasParking ?: false}">
+                                <span class="amenity-icon">🚗</span>
+                                <span>Parking Available</span>
+                            </div>
+                            <div class="amenity-item" th:if="${property.isFurnished ?: false}">
+                                <span class="amenity-icon">🪑</span>
+                                <span>Fully Furnished</span>
+                            </div>
+                            <div class="amenity-item" th:if="${property.hasAirConditioning ?: false}">
+                                <span class="amenity-icon">❄️</span>
+                                <span>Air Conditioning</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="property-description-section">
+                        <h3>📝 Description</h3>
+                        <p th:text="${property.description}"></p>
+                    </div>
+
+                    <!-- Contact Information -->
+                    <div class="property-contact-section">
+                        <h3>📞 Contact Information</h3>
+                        <div class="contact-card">
+                            <p>
+                                <a th:href="@{'tel:' + ${#strings.replace(property.contactInfo, ' ', '')}}" th:text="${property.contactInfo}"></a>
+                                <span th:if="${property.contactEmail}" style="margin-left:10px"> | 
+                                    <a th:href="@{'mailto:' + ${property.contactEmail}}" th:text="${property.contactEmail}"></a>
+                                </span>
+                            </p>
+                            <div class="contact-note">
+                                <small>Contact the landlord directly for viewing appointments and more details</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Property Owner -->
+                    <div class="property-owner-section">
+                        <h3>👤 Posted By</h3>
+                        <div class="owner-card">
+                            <p th:text="${property.user.name}"></p>
+                            <small>Registered Landlord</small>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <th:block th:if="${session.user != null}">
+                            <a th:href="@{/favorites}" class="btn btn-outline">View Favorites</a>
+                            <!-- Owner controls: Edit / Delete -->
+                            <th:block th:if="${session.user.id == property.user.id}">
+                                <a th:href="@{/dashboard/property/edit/{id}(id=${property.id})}" class="btn btn-secondary">Edit Property</a>
+                                <form th:action="@{/dashboard/property/delete/{id}(id=${property.id})}" method="post" style="display:inline">
+                                    <input type="hidden" th:if="${_csrf != null}" name="_csrf" th:value="${_csrf.token}">
+                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Delete this property?')">Delete</button>
+                                </form>
+                            </th:block>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Carousel + small helpers (vanilla, no deps) -->
+    <script>
+    // Profile dropdown logic - Matching Homepage
+    (function(){
+        const trigger = document.getElementById('profileTrigger');
+        const dropdown = document.getElementById('profileDropdown');
+        if (trigger && dropdown) {
+            function closeAll(){ dropdown.classList.remove('show'); trigger.setAttribute('aria-expanded', 'false'); }
+            function toggle(){
+                const isOpen = dropdown.classList.contains('show');
+                if (isOpen) { closeAll(); } else { dropdown.classList.add('show'); trigger.setAttribute('aria-expanded','true'); }
+            }
+            trigger.addEventListener('click', (e)=>{ e.stopPropagation(); toggle(); });
+            document.addEventListener('click', closeAll);
+            document.addEventListener('keydown', (e)=>{ if (e.key === 'Escape') closeAll(); });
+        }
+    })();
+    
+    let currentSlide = 0;
+    function refreshCarousel() {
+        const images = document.querySelectorAll('.carousel-main img');
+        const thumbs = document.querySelectorAll('.carousel-thumbs img');
+        if (!images.length) return;
+        images.forEach((img, i) => img.classList.toggle('active', i === currentSlide));
+        thumbs.forEach((th, i) => th.classList.toggle('selected', i === currentSlide));
+    }
+    function carouselPrev() {
+        const images = document.querySelectorAll('.carousel-main img');
+        if (!images.length) return;
+        currentSlide = (currentSlide - 1 + images.length) % images.length;
+        refreshCarousel();
+    }
+    function carouselNext() {
+        const images = document.querySelectorAll('.carousel-main img');
+        if (!images.length) return;
+        currentSlide = (currentSlide + 1) % images.length;
+        refreshCarousel();
+    }
+    function carouselGoTo(index) {
+        const images = document.querySelectorAll('.carousel-main img');
+        if (!images.length) return;
+        currentSlide = Math.max(0, Math.min(images.length - 1, parseInt(index, 10)));
+        refreshCarousel();
+    }
+
+    // Flash toasts for success/error
+    (function(){
+        const successEl = document.querySelector('.alert.alert-success');
+        const errorEl = document.querySelector('.alert.alert-error');
+        if (successEl) showToast(successEl.textContent.trim(), 'success');
+        if (errorEl) showToast(errorEl.textContent.trim(), 'error');
+    })();
+
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.textContent = message;
+        toast.style.cssText = `position:fixed;top:20px;right:20px;z-index:3000;padding:12px 16px;border-radius:6px;color:#fff;background:${type==='success'?'#2ecc71':'#e74c3c'};box-shadow:0 6px 20px rgba(0,0,0,.15);`;
+        document.body.appendChild(toast);
+        setTimeout(()=>{ toast.remove(); }, 3000);
+    }
+
+    // Drawer + theme (reuse from index)
+    (function(){
+        function openDrawer(){ const d = document.getElementById('sideDrawer'); if (d) d.classList.add('open'); }
+        function closeDrawer(){ const d = document.getElementById('sideDrawer'); if (d) d.classList.remove('open'); }
+        document.addEventListener('DOMContentLoaded', function(){
+            const btn = document.getElementById('hamburgerBtn');
+            const themeToggle = document.getElementById('themeToggle');
+            if(btn) btn.addEventListener('click', openDrawer);
+            document.addEventListener('click', function(e){if(e.target && e.target.id==='drawerClose') closeDrawer();});
+            document.addEventListener('click', function(e){if(e.target && e.target.classList && e.target.classList.contains('drawer-backdrop')) closeDrawer();});
+            const saved = localStorage.getItem('theme');
+            if(saved === 'dark') document.documentElement.classList.add('dark-mode');
+            if(themeToggle){
+                themeToggle.checked = document.documentElement.classList.contains('dark-mode');
+                themeToggle.addEventListener('change', ()=>{
+                    document.documentElement.classList.toggle('dark-mode', themeToggle.checked);
+                    localStorage.setItem('theme', themeToggle.checked ? 'dark' : 'light');
+                });
+            }
+        });
+    })();
+    </script>
+
+    <!-- Side Drawer Menu -->
+    <div class="drawer" id="sideDrawer">
+        <div class="drawer-backdrop"></div>
+        <div class="drawer-panel">
+            <div class="drawer-header">
+                <strong>Menu</strong>
+                <button id="drawerClose" aria-label="Close">✕</button>
+            </div>
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/properties}">Properties</a>
+            <a href="#about">About Us</a>
+            <a href="#contact">Contact Us</a>
+            <a href="#services">Our Service</a>
+            <th:block th:if="${session.user != null}">
+                <a th:href="@{/dashboard/profile}">Edit Profile</a>
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <a th:href="@{/auth/logout}">Logout</a>
+            </th:block>
+            <div class="theme-row">
+                <span>Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

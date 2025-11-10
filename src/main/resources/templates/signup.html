@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Kigali Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <h1 class="logo">Kigali Rental Finder</h1>
+                <div class="nav-links">
+                    <a th:href="@{/}">Home</a>
+                    <a th:href="@{/auth/login}">Login</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="auth-container">
+            <div class="auth-form">
+                <h2>Create Your Account</h2>
+                
+                <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+                <form th:action="@{/auth/signup}" method="post" th:object="${user}">
+                    <div class="form-group">
+                        <label for="name">Full Name:</label>
+                        <input type="text" id="name" th:field="*{name}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email:</label>
+                        <input type="email" id="email" th:field="*{email}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" th:field="*{password}" 
+                               minlength="6" required>
+                        <small>Password must be at least 6 characters long</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full">Sign Up</button>
+                </form>
+                
+                <p class="auth-link">
+                    Already have an account? <a th:href="@{/auth/login}">Login here</a>
+                </p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

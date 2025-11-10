@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Properties - Kigali Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* FIXED NAVIGATION BAR STYLES */
+        .navbar { 
+            background: #000000 !important; /* Deep black background */
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .hero-row-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            margin: 0 auto; /* Center the navigation links */
+        }
+        .nav-links a {
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            white-space: nowrap;
+        }
+        .nav-links a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        /* Profile Menu Styles - Matching Homepage */
+        .profile-menu {
+            position: relative;
+            margin-left: 0.5rem;
+        }
+        
+        .profile-trigger {
+            background: transparent;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+        
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+        }
+        
+        .avatar-fallback {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #2c3e50;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid #ffffff;
+            font-size: 1.2rem;
+        }
+        
+        .profile-dropdown {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            min-width: 220px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            display: none;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        
+        .profile-dropdown.show {
+            display: block;
+        }
+        
+        .profile-dropdown a {
+            display: block;
+            padding: 10px 12px;
+            color: #2c3e50;
+            text-decoration: none;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .profile-dropdown a:last-child {
+            border-bottom: none;
+        }
+        
+        .profile-dropdown a:hover {
+            background: #f6f8fa;
+        }
+        
+        .profile-header {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+        }
+        
+        .profile-header .avatar-sm {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #2c3e50;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .profile-header .avatar-sm img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-header .user-meta {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .user-email {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 6px 0;
+        }
+        
+        /* Add Property Button Styles */
+        .add-property-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-size: 1.08rem;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .add-property-btn:hover {
+            background: #219a52;
+        }
+        
+        .logo {
+            color: #fff; /* White logo text */
+            font-size: 1.8rem; /* Slightly smaller to fit better */
+            font-weight: 700; 
+            letter-spacing: 1px;
+            display: block; /* Show the logo */
+            white-space: nowrap; /* Prevent text wrapping */
+            overflow: hidden; /* Hide overflow */
+            text-overflow: ellipsis; /* Add ellipsis if needed */
+            min-width: 200px; /* Ensure minimum width */
+            flex-shrink: 0; /* Prevent logo from shrinking */
+            margin-right: 36px; /* Same spacing as homepage (36px) */
+        }
+        
+        .hamburger {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: none;
+            margin-right: 15px; /* Space between hamburger and logo */
+        }
+        
+        /* Mobile menu styles */
+        .mobile-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #000000;
+            flex-direction: column;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            z-index: 1001;
+        }
+        
+        .mobile-menu.active {
+            display: flex;
+        }
+        
+        .mobile-menu a {
+            color: #ffffff !important;
+            text-decoration: none;
+            padding: 0.8rem 1rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            display: block;
+        }
+        
+        .mobile-menu a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        /* UPDATED HEADER BAR */
+        .properties-header-bar {
+            background: #173049; 
+            color: #fff;
+            padding: 20px 0;
+            margin-top: 80px; /* Account for fixed navbar */
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        
+        .page-heading { 
+            font-size: 2.1rem; 
+            font-weight: 700; 
+            letter-spacing: -1px;
+            margin: 0;
+        }
+        
+        .search-form-bar { 
+            margin: 20px auto; 
+            max-width: 900px; 
+            background: #fff; 
+            border-radius: 10px;
+            box-shadow: 0 2px 14px rgba(16,20,34,.09); 
+            padding: 12px 20px; 
+        }
+        
+        .search-form-bar .search-row { 
+            display: flex; 
+            gap: 14px; 
+            flex-wrap: wrap; 
+        }
+        
+        .search-form-bar label {
+            font-size: 11.5px; 
+            color: #184c7b;
+        }
+        
+        .search-form-bar input, .search-form-bar select {
+            width: 100%; 
+            padding: 7px 10px; 
+            border: 1px solid #dbeafe; 
+            border-radius: 6px; 
+            background: #fff;
+        }
+        
+        .search-form-bar .search-field { 
+            flex: 1; 
+            min-width: 130px; 
+            display: flex;
+            flex-direction: column; 
+        }
+        
+        .search-form-bar .search-actions { 
+            display: flex; 
+            align-items: flex-end; 
+        }
+        
+        .search-form-bar .btn { 
+            background: #203964; 
+            color: #fff; 
+            border: 0; 
+            border-radius: 6px; 
+            height: 36px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            padding: 0 16px; 
+        }
+        
+        .search-form-bar .btn:hover {
+            background: #102040;
+        }
+        
+        .properties-grid { 
+            max-width: 1100px; 
+            margin: 0 auto 44px auto; 
+        }
+        
+        .no-properties {
+            text-align: center;
+            color: #344554;
+            font-size: 1.1rem;
+            margin: 32px 0;
+        }
+        
+        /* Property Card Styles */
+        .properties-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 20px;
+        }
+        
+        .property-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .property-image {
+            height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .property-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .property-card:hover .property-image img {
+            transform: scale(1.05);
+        }
+        
+        .no-image {
+            background: #f8f9fa;
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .property-info {
+            padding: 1.5rem;
+        }
+        
+        .property-category {
+            background: #3498db;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.8rem;
+        }
+        
+        .property-info h4 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+            color: #20374d;
+        }
+        
+        .property-location {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .property-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #27ae60;
+            margin-bottom: 1rem;
+        }
+        
+        .property-details-list {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .property-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        
+        .property-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .property-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #3498db;
+            color: #3498db;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline:hover {
+            background: #3498db;
+            color: white;
+        }
+        
+        /* Full Width Cards Section - HIDDEN by default on non-home pages */
+        .full-width-cards-section {
+            background: 
+                linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), /* Dark overlay to reduce intensity */
+                url('/home4.jpg') center center/cover no-repeat;
+            padding: 60px 0;
+            margin-top: 0;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            display: none; /* Hidden by default on non-home pages */
+        }
+        
+        .full-width-cards-section.show {
+            display: block; /* Show when activated */
+        }
+        
+        .full-width-cards-container {
+            max-width: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .full-width-card {
+            background: transparent; /* Completely transparent */
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: none; /* Remove shadow */
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-left: 4px solid #ffffff;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            color: #ffffff; /* White text for better visibility */
+            opacity: 0;
+            transform: translateY(50px);
+            animation: cardSlideIn 0.8s ease-out forwards;
+            scroll-margin-top: 100px; /* Space for fixed header when scrolling */
+        }
+        
+        /* When card is focused/active */
+        .full-width-card.active {
+            transform: scale(1.05);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            z-index: 10;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            border-left-width: 8px;
+        }
+        
+        /* When other cards are inactive */
+        .full-width-card.inactive {
+            opacity: 0.3;
+            transform: scale(0.95);
+            filter: blur(2px);
+            pointer-events: none;
+        }
+        
+        /* Close button for active card */
+        .card-close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 11;
+        }
+        
+        .card-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .full-width-card.active .card-close-btn {
+            display: flex;
+        }
+        
+        /* Highlight animation for when card is scrolled to */
+        .full-width-card.highlight {
+            animation: highlightPulse 2s ease-in-out;
+        }
+        
+        @keyframes highlightPulse {
+            0% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+            50% {
+                background: rgba(255, 255, 255, 0.15);
+                border-left-color: #3498db;
+            }
+            100% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+        }
+        
+        /* Services card specific highlight */
+        .services-card.highlight {
+            animation: highlightPulseGreen 2s ease-in-out;
+        }
+        
+        @keyframes highlightPulseGreen {
+            0% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+            50% {
+                background: rgba(255, 255, 255, 0.15);
+                border-left-color: #27ae60;
+            }
+            100% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+        }
+        
+        /* Contact card specific highlight */
+        .contact-card.highlight {
+            animation: highlightPulseRed 2s ease-in-out;
+        }
+        
+        @keyframes highlightPulseRed {
+            0% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+            50% {
+                background: rgba(255, 255, 255, 0.15);
+                border-left-color: #e74c3c;
+            }
+            100% {
+                background: rgba(255, 255, 255, 0);
+                border-left-color: #ffffff;
+            }
+        }
+        
+        /* Staggered animation delays for each card */
+        .full-width-card:nth-child(1) {
+            animation-delay: 0.2s;
+        }
+        
+        .full-width-card:nth-child(2) {
+            animation-delay: 0.4s;
+        }
+        
+        .full-width-card:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+        
+        .full-width-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-left-width: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .full-width-card h3 {
+            color: #ffffff; /* White headings */
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 600;
+            transition: transform 0.3s ease;
+        }
+        
+        .full-width-card:hover h3 {
+            transform: translateX(10px);
+        }
+        
+        .full-width-card h3::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            background: currentColor;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .full-width-card:hover h3::before {
+            width: 8px;
+            height: 8px;
+            background: #ffffff;
+        }
+        
+        .full-width-card p {
+            color: #ffffff; /* White text */
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            font-size: 1.05rem;
+            font-weight: 500;
+            transition: transform 0.3s ease 0.1s;
+        }
+        
+        .full-width-card:hover p {
+            transform: translateX(5px);
+        }
+        
+        .contact-details {
+            margin-top: 1rem;
+            transition: transform 0.3s ease 0.2s;
+        }
+        
+        .full-width-card:hover .contact-details {
+            transform: translateX(5px);
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 0.6rem;
+            color: #ffffff; /* White text */
+            font-size: 1rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .full-width-card:hover .contact-item {
+            transform: translateX(10px);
+        }
+        
+        .contact-item:hover {
+            color: #f0f0f0;
+            transform: translateX(15px) !important;
+        }
+        
+        .contact-item strong {
+            color: #ffffff; /* White text */
+            min-width: 100px;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        
+        .contact-item:hover strong {
+            color: #3498db;
+        }
+        
+        /* About Us Card Specific */
+        .about-card {
+            border-left-color: #3498db; /* Blue */
+        }
+        
+        .about-card h3 {
+            color: #3498db; /* Blue heading */
+        }
+        
+        .about-card:hover {
+            border-left-color: #2980b9;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.3);
+        }
+        
+        .about-card.active {
+            border-left-color: #2980b9;
+            box-shadow: 0 20px 40px rgba(52, 152, 219, 0.4);
+        }
+        
+        /* Services Card Specific */
+        .services-card {
+            border-left-color: #27ae60; /* Green */
+        }
+        
+        .services-card h3 {
+            color: #27ae60; /* Green heading */
+        }
+        
+        .services-card:hover {
+            border-left-color: #219a52;
+            box-shadow: 0 10px 30px rgba(39, 174, 96, 0.3);
+        }
+        
+        .services-card.active {
+            border-left-color: #219a52;
+            box-shadow: 0 20px 40px rgba(39, 174, 96, 0.4);
+        }
+        
+        /* Contact Us Card Specific */
+        .contact-card {
+            border-left-color: #e74c3c; /* Red */
+        }
+        
+        .contact-card h3 {
+            color: #e74c3c; /* Red heading */
+        }
+        
+        .contact-card:hover {
+            border-left-color: #c0392b;
+            box-shadow: 0 10px 30px rgba(231, 76, 60, 0.3);
+        }
+        
+        .contact-card.active {
+            border-left-color: #c0392b;
+            box-shadow: 0 20px 40px rgba(231, 76, 60, 0.4);
+        }
+        
+        /* Animation Keyframes */
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        /* Add a subtle floating animation to cards */
+        .full-width-card {
+            animation: cardSlideIn 0.8s ease-out forwards, float 6s ease-in-out infinite;
+        }
+        
+        /* Different floating patterns for each card */
+        .full-width-card:nth-child(1) {
+            animation: cardSlideIn 0.8s ease-out forwards, float 6s ease-in-out 0s infinite;
+        }
+        
+        .full-width-card:nth-child(2) {
+            animation: cardSlideIn 0.8s ease-out forwards, float 6s ease-in-out 2s infinite;
+        }
+        
+        .full-width-card:nth-child(3) {
+            animation: cardSlideIn 0.8s ease-out forwards, float 6s ease-in-out 4s infinite;
+        }
+        
+        @media (max-width: 768px) {
+            .hamburger {
+                display: block;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .mobile-menu {
+                display: none;
+            }
+            
+            .mobile-menu.active {
+                display: flex;
+            }
+            
+            .properties-header-bar {
+                margin-top: 70px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .properties-container {
+                grid-template-columns: 1fr;
+                padding: 10px;
+            }
+            
+            .full-width-cards-section {
+                padding: 40px 0;
+            }
+            
+            .full-width-cards-container {
+                gap: 1.2rem;
+                padding: 0 15px;
+            }
+            
+            .full-width-card {
+                padding: 1.5rem;
+            }
+            
+            .full-width-card h3 {
+                font-size: 1.3rem;
+            }
+            
+            .contact-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.3rem;
+            }
+            
+            .contact-item strong {
+                min-width: auto;
+            }
+            
+            /* Reduce animation intensity on mobile */
+            .full-width-card:hover {
+                transform: translateY(-5px) scale(1.01);
+            }
+            
+            .full-width-card.active {
+                transform: scale(1.02);
+            }
+            
+            /* Logo adjustments for mobile */
+            .logo {
+                font-size: 1.5rem;
+                min-width: 160px;
+                margin-right: 20px; /* Reduced spacing on mobile */
+            }
+            
+            /* Profile menu adjustments for mobile */
+            .profile-trigger span {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .full-width-card {
+                padding: 1.2rem;
+            }
+            
+            /* Disable some animations on very small screens */
+            .full-width-card:hover {
+                transform: translateY(-3px);
+            }
+            
+            .full-width-card:hover h3,
+            .full-width-card:hover p,
+            .full-width-card:hover .contact-details,
+            .full-width-card:hover .contact-item {
+                transform: none;
+            }
+            
+            .full-width-card.active {
+                transform: scale(1.01);
+            }
+            
+            /* Adjust scroll margin for very small screens */
+            .full-width-card {
+                scroll-margin-top: 60px;
+            }
+            
+            /* Logo adjustments for very small screens */
+            .logo {
+                font-size: 1.3rem;
+                min-width: 140px;
+                margin-right: 15px; /* Further reduced spacing on very small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="hero-row-flex">
+                    <!-- Hamburger menu moved to LEFT SIDE before logo -->
+                    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+                    
+                    <!-- Kigali Rental Finder Logo -->
+                    <h1 class="logo">Kigali Rental Finder</h1>
+                    
+                    <div class="nav-links">
+                        <a th:href="@{/}">Home</a>
+                        <a th:href="@{/properties}">Properties</a>
+                        <a href="#about" class="nav-card-trigger" data-target="about">About Us</a>
+                        <a href="#contact" class="nav-card-trigger" data-target="contact">Contact Us</a>
+                        <a href="#services" class="nav-card-trigger" data-target="services">Our Service</a>
+                        
+                        <!-- Add Property Button for Landlords and Admins -->
+                        <th:block th:if="${session.user != null and (session.user.role.name() == 'LANDLORD' or session.user.role.name() == 'ADMIN')}">
+                            <a th:href="@{/property/add}" class="add-property-btn">
+                                ➕ Add Property
+                            </a>
+                        </th:block>
+                        
+                        <!-- Profile Menu for logged-in users - Matching Homepage Style -->
+                        <th:block th:if="${session.user != null}">
+                            <div class="profile-menu">
+                                <button class="profile-trigger" id="profileTrigger" aria-expanded="false">
+                                    <th:block th:if="${session.user.profilePicture != null}">
+                                        <img th:src="@{${session.user.profilePicture}}" alt="Profile" class="avatar">
+                                    </th:block>
+                                    <th:block th:unless="${session.user.profilePicture != null}">
+                                        <div class="avatar-fallback">
+                                            <span th:text="${#strings.substring(session.user.name, 0, 1)}"></span>
+                                        </div>
+                                    </th:block>
+                                    <span th:text="${session.user.name}"></span>
+                                </button>
+                                <div class="profile-dropdown" id="profileDropdown">
+                                    <div class="profile-header">
+                                        <div class="avatar-sm">
+                                            <th:block th:if="${session.user.profilePicture != null}">
+                                                <img th:src="@{${session.user.profilePicture}}" alt="Profile">
+                                            </th:block>
+                                            <th:block th:unless="${session.user.profilePicture != null}">
+                                                <span th:text="${#strings.substring(session.user.name, 0, 1)}"></span>
+                                            </th:block>
+                                        </div>
+                                        <div class="user-meta">
+                                            <div class="user-name" th:text="${session.user.name}"></div>
+                                            <div class="user-email" th:text="${session.user.email}"></div>
+                                        </div>
+                                    </div>
+                                    <a th:href="@{/dashboard/profile}">Edit Profile</a>
+                                    <a th:href="@{/dashboard}">Dashboard</a>
+                                    <div class="divider"></div>
+                                    <a th:href="@{/auth/logout}">Logout</a>
+                                </div>
+                            </div>
+                        </th:block>
+                        
+                        <th:block th:if="${session.user == null}">
+                            <a th:href="@{/auth/login}" class="login-link">🔒 Login</a>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Menu (Edit Profile and Logout moved here) -->
+        <div class="mobile-menu" id="mobileMenu">
+            <a th:href="@{/}">Home</a>
+            <a th:href="@{/properties}">Properties</a>
+            <a href="#about" class="nav-card-trigger" data-target="about">About Us</a>
+            <a href="#contact" class="nav-card-trigger" data-target="contact">Contact Us</a>
+            <a href="#services" class="nav-card-trigger" data-target="services">Our Service</a>
+            
+            <!-- Add Property Button for Landlords and Admins in mobile menu -->
+            <th:block th:if="${session.user != null and (session.user.role.name() == 'LANDLORD' or session.user.role.name() == 'ADMIN')}">
+                <a th:href="@{/property/add}" class="add-property-btn" style="background: #27ae60; color: white; border: none; padding: 0.8rem 1rem; border-radius: 4px; text-decoration: none; display: block; text-align: center; margin: 0.5rem 0;">
+                    ➕ Add Property
+                </a>
+            </th:block>
+            
+            <th:block th:if="${session.user == null}">
+                <a th:href="@{/auth/login}">🔒 Login</a>
+            </th:block>
+            
+            <!-- Edit Profile and Logout moved to mobile menu -->
+            <th:block th:if="${session.user != null}">
+                <a th:href="@{/dashboard/profile}">Edit Profile</a>
+                <a th:href="@{/dashboard}">Dashboard</a>
+                <a th:href="@{/auth/logout}">Logout</a>
+            </th:block>
+        </div>
+    </header>
+
+    <!-- UPDATED: Header bar now properly aligned -->
+    <div class="properties-header-bar">
+        <div class="header-content">
+            <h1 class="page-heading">All Properties</h1>
+        </div>
+    </div>
+
+    <form th:action="@{/properties}" method="get" class="search-form-bar">
+        <div class="search-row">
+            <div class="search-field">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" th:value="${param.location}" placeholder="e.g., Kicukiro">
+            </div>
+            <div class="search-field">
+                <label for="category">Type</label>
+                <select id="category" name="category">
+                    <option value="">Any</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}" th:selected="${param.category == cat}"></option>
+                </select>
+            </div>
+            <div class="search-field">
+                <label for="maxPrice">Maximum Price</label>
+                <input type="number" id="maxPrice" name="maxPrice" th:value="${param.maxPrice}" min="0" placeholder="e.g., 500000">
+            </div>
+            <div class="search-actions">
+                <button type="submit" class="btn">Search</button>
+            </div>
+        </div>
+    </form>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}" style="text-align: center"></div>
+    <div th:if="${error}" class="alert alert-error" th:text="${error}" style="text-align: center"></div>
+
+    <section class="properties-grid">
+        <div th:if="${properties.empty}" class="no-properties">
+            <p>No properties found matching your criteria.</p>
+        </div>
+        <div class="properties-container">
+            <div th:each="property : ${properties}" class="property-card">
+                <div class="property-image">
+                    <img th:if="${property.imagePath}" th:src="@{${property.imagePath}}" alt="Property Image" onerror="this.style.display='none'">
+                    <div th:unless="${property.imagePath}" class="no-image">No Image</div>
+                </div>
+                <div class="property-info">
+                    <span class="property-category" th:text="${property.category.displayName}"></span>
+                    <h4 th:text="${property.title}"></h4>
+                    <p class="property-location">📍 <span th:text="${property.location}"></span></p>
+                    <p class="property-price" th:text="'RWF ' + ${#numbers.formatDecimal(property.price, 0, 'COMMA', 0, 'POINT')}"></p>
+                    <div class="property-details-list">
+                        <span class="property-detail-item">
+                            🛏 <span th:text="${property.bedrooms}"></span> bed(s)
+                        </span>
+                        <span class="property-detail-item">
+                            🚿 <span th:text="${property.bathrooms}"></span> bath(s)
+                        </span>
+                        <span th:if="${property.areaSqm}" class="property-detail-item">
+                            📐 <span th:text="${#numbers.formatDecimal(property.areaSqm, 1, 2)}"></span> m²
+                        </span>
+                    </div>
+                    <p class="property-description" th:text="${property.description}"></p>
+                    <div class="property-actions">
+                        <a th:href="@{/property/{id}(id=${property.id})}" class="btn btn-outline">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Full Width Cards Section - HIDDEN by default, shown only when triggered -->
+    <section class="full-width-cards-section" id="cards-section">
+        <div class="full-width-cards-container">
+            <!-- About Us Card -->
+            <div class="full-width-card about-card" id="about">
+                <button class="card-close-btn" onclick="hideCardsSection()">✕</button>
+                <h3>About Us</h3>
+                <p>Kigali Rental Finder (KRF) is a smart platform designed to simplify house and apartment hunting across Kigali.</p>
+                <p>We connect tenants with verified landlords by providing up-to-date property listings that include photos, prices, and contact details.</p>
+                <p>Our mission is to make renting easy, transparent, and accessible for everyone — whether you're a student, professional, or family looking for your next home.</p>
+            </div>
+            
+            <!-- Our Services Card -->
+            <div class="full-width-card services-card" id="services">
+                <button class="card-close-btn" onclick="hideCardsSection()">✕</button>
+                <h3>Our Services</h3>
+                <p>We help people easily find houses and rooms for rent in Kigali.</p>
+                <p>Landlords can also post their properties with photos, prices, and contact info.</p>
+            </div>
+            
+            <!-- Contact Us Card -->
+            <div class="full-width-card contact-card" id="contact">
+                <button class="card-close-btn" onclick="hideCardsSection()">✕</button>
+                <h3>Contact Us</h3>
+                <p>We'd love to hear from you!</p>
+                <div class="contact-details">
+                    <div class="contact-item">
+                        <strong>📍 Address:</strong>
+                        <span>KN 3 Rd, Kigali City, Rwanda</span>
+                    </div>
+                    <div class="contact-item">
+                        <strong>📧 Email:</strong>
+                        <span>support@krf.rw</span>
+                    </div>
+                    <div class="contact-item">
+                        <strong>📞 Phone:</strong>
+                        <span>+250 783 655 163</span>
+                    </div>
+                    <div class="contact-item">
+                        <strong>🕒 Hours:</strong>
+                        <span>Monday – Saturday, 8:00 AM – 6:00 PM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+    (function(){
+        let activeCard = null;
+        let cardsSectionVisible = false;
+        
+        document.addEventListener('DOMContentLoaded', function(){
+            // Profile dropdown functionality - Matching Homepage
+            const profileTrigger = document.getElementById('profileTrigger');
+            const profileDropdown = document.getElementById('profileDropdown');
+            
+            if (profileTrigger && profileDropdown) {
+                function closeProfileDropdown() { 
+                    profileDropdown.classList.remove('show'); 
+                    profileTrigger.setAttribute('aria-expanded', 'false');
+                }
+                
+                function toggleProfileDropdown() {
+                    const isOpen = profileDropdown.classList.contains('show');
+                    if (isOpen) { 
+                        closeProfileDropdown(); 
+                    } else { 
+                        profileDropdown.classList.add('show'); 
+                        profileTrigger.setAttribute('aria-expanded', 'true');
+                    }
+                }
+                
+                profileTrigger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    toggleProfileDropdown();
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!profileTrigger.contains(e.target) && !profileDropdown.contains(e.target)) {
+                        closeProfileDropdown();
+                    }
+                });
+                
+                // Close dropdown with Escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        closeProfileDropdown();
+                    }
+                });
+            }
+
+            // Mobile menu functionality - hamburger button (LEFT SIDE)
+            const hamburgerBtn = document.getElementById('hamburgerBtn');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            if (hamburgerBtn && mobileMenu) {
+                hamburgerBtn.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('active');
+                });
+            }
+            
+            // Close mobile menu when clicking outside
+            document.addEventListener('click', function(e) {
+                if (mobileMenu && mobileMenu.classList.contains('active') && 
+                    !e.target.closest('.mobile-menu') && 
+                    !e.target.closest('.hamburger')) {
+                    mobileMenu.classList.remove('active');
+                }
+            });
+
+            // Add click handlers for navigation card triggers
+            const cardTriggers = document.querySelectorAll('.nav-card-trigger');
+            cardTriggers.forEach(trigger => {
+                trigger.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('data-target');
+                    showCardsSection(targetId);
+                });
+            });
+
+            // Add intersection observer for cards to trigger animations when they come into view
+            const cards = document.querySelectorAll('.full-width-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.animationPlayState = 'running';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            cards.forEach(card => {
+                observer.observe(card);
+            });
+
+            // Smooth scroll functionality for navigation links
+            const navLinksAll = document.querySelectorAll('a[href^="#"]');
+            
+            navLinksAll.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    if (href && href !== '#') {
+                        e.preventDefault();
+                        
+                        const targetId = href.substring(1);
+                        const targetElement = document.getElementById(targetId);
+                        
+                        if (targetElement) {
+                            // Close any currently active card
+                            closeActiveCard();
+                            
+                            // Calculate the position to scroll to
+                            const headerHeight = 100;
+                            const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+                            
+                            // Smooth scroll with easing
+                            smoothScrollTo(targetPosition, 1000);
+                            
+                            // After scrolling, activate the target card
+                            setTimeout(() => {
+                                activateCard(targetElement);
+                            }, 800);
+                        }
+                    }
+                });
+            });
+
+            // Close card when clicking outside
+            document.addEventListener('click', function(e) {
+                if (activeCard && !activeCard.contains(e.target) && !e.target.matches('a[href^="#"]')) {
+                    closeActiveCard();
+                }
+            });
+
+            // Close card with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    if (activeCard) {
+                        closeActiveCard();
+                    }
+                    if (cardsSectionVisible) {
+                        hideCardsSection();
+                    }
+                }
+            });
+        });
+
+        // Function to show cards section and activate specific card
+        function showCardsSection(cardId) {
+            const cardsSection = document.getElementById('cards-section');
+            cardsSection.classList.add('show');
+            cardsSectionVisible = true;
+            
+            // Scroll to cards section
+            setTimeout(() => {
+                const headerHeight = 100;
+                const targetPosition = cardsSection.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+                smoothScrollTo(targetPosition, 800);
+                
+                // Activate the specific card
+                setTimeout(() => {
+                    const targetCard = document.getElementById(cardId);
+                    if (targetCard) {
+                        activateCard(targetCard);
+                    }
+                }, 1000);
+            }, 100);
+        }
+
+        // Function to hide cards section
+        function hideCardsSection() {
+            const cardsSection = document.getElementById('cards-section');
+            cardsSection.classList.remove('show');
+            cardsSectionVisible = false;
+            closeActiveCard();
+            
+            // Scroll back to top of properties
+            setTimeout(() => {
+                const propertiesHeader = document.querySelector('.properties-header-bar');
+                if (propertiesHeader) {
+                    const headerHeight = 100;
+                    const targetPosition = propertiesHeader.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+                    smoothScrollTo(targetPosition, 800);
+                }
+            }, 300);
+        }
+
+        // Make hideCardsSection available globally for the close buttons
+        window.hideCardsSection = hideCardsSection;
+
+        // Function to activate a card
+        function activateCard(card) {
+            // Remove active state from all cards
+            const allCards = document.querySelectorAll('.full-width-card');
+            allCards.forEach(c => {
+                c.classList.remove('active');
+                c.classList.remove('inactive');
+            });
+            
+            // Add active state to clicked card and inactive to others
+            card.classList.add('active');
+            allCards.forEach(c => {
+                if (c !== card) {
+                    c.classList.add('inactive');
+                }
+            });
+            
+            activeCard = card;
+        }
+
+        // Function to close active card
+        function closeActiveCard() {
+            if (activeCard) {
+                const allCards = document.querySelectorAll('.full-width-card');
+                allCards.forEach(c => {
+                    c.classList.remove('active');
+                    c.classList.remove('inactive');
+                });
+                activeCard = null;
+            }
+        }
+
+        // Smooth scroll function with easing
+        function smoothScrollTo(targetPosition, duration) {
+            const startPosition = window.pageYOffset;
+            const distance = targetPosition - startPosition;
+            let startTime = null;
+
+            function animation(currentTime) {
+                if (startTime === null) startTime = currentTime;
+                const timeElapsed = currentTime - startTime;
+                const run = easeInOutQuad(timeElapsed, startPosition, distance, duration);
+                window.scrollTo(0, run);
+                if (timeElapsed < duration) requestAnimationFrame(animation);
+            }
+
+            // Easing function for smooth acceleration and deceleration
+            function easeInOutQuad(t, b, c, d) {
+                t /= d/2;
+                if (t < 1) return c/2*t*t + b;
+                t--;
+                return -c/2 * (t*(t-2) - 1) + b;
+            }
+
+            requestAnimationFrame(animation);
+        }
+    })();
+    </script>
+</body>
+</html>

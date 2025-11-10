@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Property - Kigali Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Profile Menu Styles - Matching Homepage */
+        .profile-menu {
+            position: relative;
+            margin-left: 0.5rem;
+        }
+        
+        .profile-trigger {
+            background: transparent;
+            border: 0;
+            padding: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+        
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffffff;
+        }
+        
+        .avatar-fallback {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #2c3e50;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border: 2px solid #ffffff;
+            font-size: 1.2rem;
+        }
+        
+        .profile-dropdown {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            min-width: 220px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            display: none;
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+        
+        .profile-dropdown.show {
+            display: block;
+        }
+        
+        .profile-dropdown a {
+            display: block;
+            padding: 10px 12px;
+            color: #2c3e50;
+            text-decoration: none;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .profile-dropdown a:last-child {
+            border-bottom: none;
+        }
+        
+        .profile-dropdown a:hover {
+            background: #f6f8fa;
+        }
+        
+        .profile-header {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            background: #f8f9fa;
+        }
+        
+        .profile-header .avatar-sm {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #2c3e50;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        
+        .profile-header .avatar-sm img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .profile-header .user-meta {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .user-email {
+            font-size: 0.85rem;
+            color: #666;
+        }
+        
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 6px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="hero-row-flex">
+                    <h1 class="logo">Kigali Rental Finder</h1>
+                    <div class="nav-links hero-nav">
+                        <a th:href="@{/}">Home</a>
+                        <a th:href="@{/properties}">Properties</a>
+                        <a href="#about">About Us</a>
+                        <a href="#contact">Contact Us</a>
+                        <a href="#services">Our Service</a>
+                        
+                        <!-- Profile Menu for logged-in users - Matching Homepage Style -->
+                        <th:block th:if="${session.user != null}">
+                            <div class="profile-menu">
+                                <button class="profile-trigger" id="profileTrigger" aria-expanded="false">
+                                    <th:block th:if="${session.user.profilePicture != null}">
+                                        <img th:src="@{${session.user.profilePicture}}" alt="Profile" class="avatar">
+                                    </th:block>
+                                    <th:block th:unless="${session.user.profilePicture != null}">
+                                        <div class="avatar-fallback">
+                                            <span th:text="${#strings.substring(session.user.name, 0, 1)}"></span>
+                                        </div>
+                                    </th:block>
+                                    <span th:text="${session.user.name}"></span>
+                                </button>
+                                <div class="profile-dropdown" id="profileDropdown">
+                                    <div class="profile-header">
+                                        <div class="avatar-sm">
+                                            <th:block th:if="${session.user.profilePicture != null}">
+                                                <img th:src="@{${session.user.profilePicture}}" alt="Profile">
+                                            </th:block>
+                                            <th:block th:unless="${session.user.profilePicture != null}">
+                                                <span th:text="${#strings.substring(session.user.name, 0, 1)}"></span>
+                                            </th:block>
+                                        </div>
+                                        <div class="user-meta">
+                                            <div class="user-name" th:text="${session.user.name}"></div>
+                                            <div class="user-email" th:text="${session.user.email}"></div>
+                                        </div>
+                                    </div>
+                                    <a th:href="@{/dashboard/profile}">Edit Profile</a>
+                                    <a th:href="@{/dashboard}">Dashboard</a>
+                                    <div class="divider"></div>
+                                    <a th:href="@{/auth/logout}">Logout</a>
+                                </div>
+                            </div>
+                        </th:block>
+                        
+                        <th:block th:if="${session.user == null}">
+                            <a th:href="@{/auth/login}" class="login-link">🔒 Login</a>
+                        </th:block>
+                    </div>
+                    <button class="hero-menu-btn hamburger" id="hamburgerBtn" aria-label="Open menu">☰</button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container">
+        <div class="form-container">
+            <h2>Add New Property</h2>
+            
+            <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+            <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+            <form th:action="@{/property/add}" method="post" th:object="${property}" enctype="multipart/form-data">
+                
+                <!-- Basic Information -->
+                <div class="form-section">
+                    <h3>Basic Information</h3>
+                    
+                    <div class="form-group">
+                        <label for="title">Property Title:</label>
+                        <input type="text" id="title" th:field="*{title}" required 
+                               placeholder="e.g., Beautiful 3 Bedroom House in Kicukiro">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description:</label>
+                        <textarea id="description" th:field="*{description}" required 
+                                  rows="4" placeholder="Describe your property..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location:</label>
+                        <input type="text" id="location" th:field="*{location}" required 
+                               placeholder="e.g., Kicukiro, Nyarutarama, Gisozi">
+                    </div>
+                </div>
+
+                <!-- Property Details -->
+                <div class="form-section">
+                    <h3>Property Details</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">Property Type:</label>
+                            <select id="category" th:field="*{category}" required>
+                                <option value="">Select Property Type</option>
+                                <option th:each="cat : ${categories}" 
+                                        th:value="${cat}" 
+                                        th:text="${cat.displayName}">
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="price">Monthly Price (RWF):</label>
+                            <input type="number" id="price" th:field="*{price}" required 
+                                   min="0" step="1000" placeholder="e.g., 200000">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bedrooms">Bedrooms:</label>
+                            <input type="number" id="bedrooms" th:field="*{bedrooms}" required 
+                                   min="0" max="20" value="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="bathrooms">Bathrooms:</label>
+                            <input type="number" id="bathrooms" th:field="*{bathrooms}" required 
+                                   min="0" max="20" value="1">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="areaSqm">Area (m²):</label>
+                            <input type="number" id="areaSqm" th:field="*{areaSqm}" 
+                                   min="0" step="0.1" placeholder="e.g., 120">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amenities -->
+                <div class="form-section">
+                    <h3>Amenities</h3>
+                    
+                    <div class="amenities-grid">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasWifi" name="hasWifi" value="true">
+                            <label for="hasWifi">WiFi Available</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasParking" name="hasParking" value="true">
+                            <label for="hasParking">Parking Available</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="isFurnished" name="isFurnished" value="true">
+                            <label for="isFurnished">Furnished</label>
+                        </div>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="hasAirConditioning" name="hasAirConditioning" value="true">
+                            <label for="hasAirConditioning">Air Conditioning</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact & Media -->
+                <div class="form-section">
+                    <h3>Contact & Media</h3>
+                    
+                    <div class="form-group">
+                        <label for="contactInfo">Contact Phone:</label>
+        				<input type="text" id="contactInfo" th:field="*{contactInfo}" required 
+                               placeholder="e.g., +250 78X XXX XXX">
+                    </div>
+                    <div class="form-group">
+                        <label for="contactEmail">Contact Email (optional):</label>
+                        <input type="email" id="contactEmail" th:field="*{contactEmail}" placeholder="owner@example.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="imageFile">Property Image:</label>
+                        <input type="file" id="imageFile" name="imageFile" accept="image/*" required>
+                        <small>Upload a clear photo of your property (max 10MB)</small>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Add Property</button>
+                    <a th:href="@{/}" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+    // Profile dropdown functionality - Matching Homepage
+    document.addEventListener('DOMContentLoaded', function(){
+        const profileTrigger = document.getElementById('profileTrigger');
+        const profileDropdown = document.getElementById('profileDropdown');
+        
+        if (profileTrigger && profileDropdown) {
+            function closeProfileDropdown() { 
+                profileDropdown.classList.remove('show'); 
+                profileTrigger.setAttribute('aria-expanded', 'false');
+            }
+            
+            function toggleProfileDropdown() {
+                const isOpen = profileDropdown.classList.contains('show');
+                if (isOpen) { 
+                    closeProfileDropdown(); 
+                } else { 
+                    profileDropdown.classList.add('show'); 
+                    profileTrigger.setAttribute('aria-expanded', 'true');
+                }
+            }
+            
+            profileTrigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleProfileDropdown();
+            });
+            
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!profileTrigger.contains(e.target) && !profileDropdown.contains(e.target)) {
+                    closeProfileDropdown();
+                }
+            });
+            
+            // Close dropdown with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeProfileDropdown();
+                }
+            });
+        }
+
+        // Mobile menu functionality
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        if (hamburgerBtn && mobileMenu) {
+            hamburgerBtn.addEventListener('click', function() {
+                mobileMenu.classList.toggle('active');
+            });
+        }
+    });
+    </script>
+</body>
+</html>
